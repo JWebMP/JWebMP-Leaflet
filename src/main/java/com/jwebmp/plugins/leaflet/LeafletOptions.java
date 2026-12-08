@@ -17,11 +17,16 @@
 
 package com.jwebmp.plugins.leaflet;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.jwebmp.core.generics.LatitudeLongitueArray;
 import com.jwebmp.core.htmlbuilder.javascript.JavaScriptPart;
+import com.jwebmp.plugins.leaflet.options.LeafletJs;
 import com.jwebmp.plugins.leaflet.options.CRS;
 import com.jwebmp.plugins.leaflet.options.LatitudeLongitudeBounds;
 import com.jwebmp.plugins.leaflet.options.Layer;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The central class of the API — it is used to create a map on a page and manipulate it.
@@ -29,8 +34,8 @@ import com.jwebmp.plugins.leaflet.options.Layer;
  * @author GedMarc
  * @since 09 Jun 2017
  */
-public class LeafletOptions
-		extends JavaScriptPart<LeafletOptions>
+public class LeafletOptions<J extends LeafletOptions<J>>
+		extends JavaScriptPart<J>
 {
 
 
@@ -55,13 +60,13 @@ public class LeafletOptions
 	 * lower values (e.g.
 	 * 0.5 or 0.1) allow for greater granularity. A value of 0 means the zoom level will not be snapped after fitBounds or a pinch-zoom.*
 	 */
-	private Integer zoomSnap;
+	private Number zoomSnap;
 	/**
 	 * Controls how much the map's zoom level will change after a zoomIn(), zoomOut(), pressing + or - on the keyboard, or using the zoom controls. Values smaller than 1 (e.g. 0.5)
 	 * allow for greater
 	 * granularity.*
 	 */
-	private Integer zoomDelta;
+	private Number zoomDelta;
 	/**
 	 * Whether the map automatically handles browser window resize to update itself.*
 	 */
@@ -83,6 +88,7 @@ public class LeafletOptions
 	/**
 	 * The Coordinate Reference System to use. Don't change this if you're not sure what it means.*
 	 */
+	@JsonIgnore
 	private CRS crs;
 	/**
 	 * Initial geographic center of the map*
@@ -91,25 +97,26 @@ public class LeafletOptions
 	/**
 	 * Initial map zoom level*
 	 */
-	private Integer zoom;
+	private Number zoom;
 	/**
 	 * Minimum zoom level of the map. Overrides any minZoom option set on map layers.*
 	 */
-	private Integer minZoom;
+	private Number minZoom;
 	/**
 	 * Maximum zoom level of the map. Overrides any maxZoom option set on map layers.*
 	 */
-	private Integer maxZoom;
+	private Number maxZoom;
 	/**
 	 * Array of layers that will be added to the map initially*
 	 */
-	private Layer[] layers;
+	@JsonIgnore
+	private final List<Layer<?>> layers = new ArrayList<>();
 	/**
 	 * When this option is set, the map restricts the view to the given geographical bounds, bouncing the user back if the user tries to pan outside the view. To set the
 	 * restriction dynamically, use
 	 * setMaxBounds method.*
 	 */
-	private LatitudeLongitudeBounds maxBounds;
+	private LatitudeLongitudeBounds<?> maxBounds;
 	/**
 	 * Whether the map zoom animation is enabled. By default it's enabled in all browsers that support CSS3 Transitions except Android.*
 	 */
@@ -117,7 +124,7 @@ public class LeafletOptions
 	/**
 	 * Won't animate zoom if the zoom difference exceeds this value.*
 	 */
-	private Integer zoomAnimationThreshold;
+	private Number zoomAnimationThreshold;
 	/**
 	 * Whether the tile fade animation is enabled. By default it's enabled in all browsers that support CSS3 Transitions except Android.*
 	 */
@@ -132,7 +139,7 @@ public class LeafletOptions
 	 * Defines the maximum size of a CSS translation transform. The default value should not be changed unless a web browser positions layers in the wrong place after doing a large
 	 * panBy.*
 	 */
-	private Integer transform3DLimit;
+	private Number transform3DLimit;
 	/**
 	 * If enabled, panning of the map will have an inertia effect where the map builds momentum while dragging and continues moving in the same direction for some time. Feels
 	 * especially nice on touch
@@ -142,15 +149,15 @@ public class LeafletOptions
 	/**
 	 * The rate with which the inertial movement slows down, in pixels/second².*
 	 */
-	private Integer inertiaDeceleration;
+	private Number inertiaDeceleration;
 	/**
 	 * Max speed of the inertial movement, in pixels/second.*
 	 */
-	private Integer inertiaMaxSpeed;
+	private Number inertiaMaxSpeed;
 	/**
 	 * *
 	 */
-	private Integer easeLinearity;
+	private Number easeLinearity;
 	/**
 	 * With this option enabled, the map tracks when you pan to another "copy" of the world and seamlessly jumps to the original one so that all overlays like markers and vector
 	 * layers are still
@@ -162,7 +169,7 @@ public class LeafletOptions
 	 * normal speed, higher
 	 * values will slow down map dragging outside bounds, and 1.0 makes the bounds fully solid, preventing the user from dragging outside the bounds.*
 	 */
-	private Integer maxBoundsViscosity;
+	private Number maxBoundsViscosity;
 	/**
 	 * Makes the map focusable and allows users to navigate the map with keyboard arrows and +/- keys.*
 	 */
@@ -170,7 +177,7 @@ public class LeafletOptions
 	/**
 	 * Amount of pixels to pan when pressing an arrow key.*
 	 */
-	private Integer keyboardPanDelta;
+	private Number keyboardPanDelta;
 	/**
 	 * Whether the map can be zoomed by using the mouse wheel. If passed 'center', it will zoom to the center of the view regardless of where the mouse was.*
 	 */
@@ -178,19 +185,19 @@ public class LeafletOptions
 	/**
 	 * Limits the rate at which a wheel can fire (in milliseconds). By default user can't zoom via wheel more often than once per 40 ms.*
 	 */
-	private Integer wheelDebounceTime;
+	private Number wheelDebounceTime;
 	/**
 	 * How many scroll pixels (as reported by L.DomEvent.getWheelDelta) mean a change of one full zoom level. Smaller values will make wheel-zooming faster (and vice versa).*
 	 */
-	private Integer wheelPxPerZoomLevel;
+	private Number wheelPxPerZoomLevel;
 	/**
-	 * Enables mobile hacks for supporting instant taps (fixing 200ms click delay on iOS/Android) and touch holds (fired as contextmenu events).*
+	 * Enables simulation of contextmenu event, default is true for mobile Safari (Leaflet 1.9 replaced the removed tap handler with this option).*
 	 */
-	private Boolean tap;
+	private Boolean tapHold;
 	/**
 	 * The max number of pixels a user can shift his finger during touch for it to be considered a valid tap.*
 	 */
-	private Integer tapTolerance;
+	private Number tapTolerance;
 	/**
 	 * Whether the map can be zoomed by touch-dragging with two fingers. If passed 'center', it will zoom to the center of the view regardless of where the touch events (fingers)
 	 * were. Enabled for
@@ -227,10 +234,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setPreferCanvas(Boolean preferCanvas)
+	@SuppressWarnings("unchecked")
+	public J setPreferCanvas(Boolean preferCanvas)
 	{
 		this.preferCanvas = preferCanvas;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -250,10 +258,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setAttributionControl(Boolean attributionControl)
+	@SuppressWarnings("unchecked")
+	public J setAttributionControl(Boolean attributionControl)
 	{
 		this.attributionControl = attributionControl;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -273,10 +282,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setZoomControl(Boolean zoomControl)
+	@SuppressWarnings("unchecked")
+	public J setZoomControl(Boolean zoomControl)
 	{
 		this.zoomControl = zoomControl;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -296,10 +306,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setClosePopupOnClick(Boolean closePopupOnClick)
+	@SuppressWarnings("unchecked")
+	public J setClosePopupOnClick(Boolean closePopupOnClick)
 	{
 		this.closePopupOnClick = closePopupOnClick;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -309,7 +320,7 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public Integer getZoomSnap()
+	public Number getZoomSnap()
 	{
 		return zoomSnap;
 	}
@@ -323,10 +334,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setZoomSnap(Integer zoomSnap)
+	@SuppressWarnings("unchecked")
+	public J setZoomSnap(Number zoomSnap)
 	{
 		this.zoomSnap = zoomSnap;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -336,7 +348,7 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public Integer getZoomDelta()
+	public Number getZoomDelta()
 	{
 		return zoomDelta;
 	}
@@ -350,10 +362,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setZoomDelta(Integer zoomDelta)
+	@SuppressWarnings("unchecked")
+	public J setZoomDelta(Number zoomDelta)
 	{
 		this.zoomDelta = zoomDelta;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -373,10 +386,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setTrackResize(Boolean trackResize)
+	@SuppressWarnings("unchecked")
+	public J setTrackResize(Boolean trackResize)
 	{
 		this.trackResize = trackResize;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -396,10 +410,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setBoxZoom(Boolean boxZoom)
+	@SuppressWarnings("unchecked")
+	public J setBoxZoom(Boolean boxZoom)
 	{
 		this.boxZoom = boxZoom;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -423,10 +438,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setDoubleClickZoom(Boolean doubleClickZoom)
+	@SuppressWarnings("unchecked")
+	public J setDoubleClickZoom(Boolean doubleClickZoom)
 	{
 		this.doubleClickZoom = doubleClickZoom;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -446,10 +462,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setDragging(Boolean dragging)
+	@SuppressWarnings("unchecked")
+	public J setDragging(Boolean dragging)
 	{
 		this.dragging = dragging;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -469,10 +486,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setCrs(CRS crs)
+	@SuppressWarnings("unchecked")
+	public J setCrs(CRS crs)
 	{
 		this.crs = crs;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -492,10 +510,12 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setCenter(LatitudeLongitueArray center)
+	@SuppressWarnings("unchecked")
+	public J setCenter(LatitudeLongitueArray center)
 	{
+		LeafletJs.requireLatLng("center", center, true);
 		this.center = center;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -503,7 +523,7 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public Integer getZoom()
+	public Number getZoom()
 	{
 		return zoom;
 	}
@@ -515,10 +535,12 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setZoom(Integer zoom)
+	@SuppressWarnings("unchecked")
+	public J setZoom(Number zoom)
 	{
+		LeafletJs.requireZoom("zoom", zoom);
 		this.zoom = zoom;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -526,7 +548,7 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public Integer getMinZoom()
+	public Number getMinZoom()
 	{
 		return minZoom;
 	}
@@ -538,10 +560,12 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setMinZoom(Integer minZoom)
+	@SuppressWarnings("unchecked")
+	public J setMinZoom(Number minZoom)
 	{
+		LeafletJs.requireZoom("minZoom", minZoom);
 		this.minZoom = minZoom;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -549,7 +573,7 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public Integer getMaxZoom()
+	public Number getMaxZoom()
 	{
 		return maxZoom;
 	}
@@ -561,10 +585,12 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setMaxZoom(Integer maxZoom)
+	@SuppressWarnings("unchecked")
+	public J setMaxZoom(Number maxZoom)
 	{
+		LeafletJs.requireZoom("maxZoom", maxZoom);
 		this.maxZoom = maxZoom;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -572,9 +598,28 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public Layer[] getLayers()
+	public Layer<?>[] getLayers()
 	{
-		return layers;
+		return layers.toArray(new Layer<?>[0]);
+	}
+
+	/**
+	 * Adds a layer to the map. Tile layers are added first by Leaflet in the order given, markers are added to the map after it is created.
+	 *
+	 * @param layer
+	 * 		The layer to add, not null
+	 *
+	 * @return this
+	 */
+	@SuppressWarnings("unchecked")
+	public J addLayer(Layer<?> layer)
+	{
+		if (layer == null)
+		{
+			throw new IllegalArgumentException("A Leaflet layer must not be null");
+		}
+		layers.add(layer);
+		return (J) this;
 	}
 
 	/**
@@ -584,10 +629,18 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setLayers(Layer[] layers)
+	@SuppressWarnings("unchecked")
+	public J setLayers(Layer<?>[] layers)
 	{
-		this.layers = layers;
-		return this;
+		this.layers.clear();
+		if (layers != null)
+		{
+			for (Layer<?> layer : layers)
+			{
+				addLayer(layer);
+			}
+		}
+		return (J) this;
 	}
 
 	/**
@@ -597,7 +650,7 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LatitudeLongitudeBounds getMaxBounds()
+	public LatitudeLongitudeBounds<?> getMaxBounds()
 	{
 		return maxBounds;
 	}
@@ -611,10 +664,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setMaxBounds(LatitudeLongitudeBounds maxBounds)
+	@SuppressWarnings("unchecked")
+	public J setMaxBounds(LatitudeLongitudeBounds<?> maxBounds)
 	{
 		this.maxBounds = maxBounds;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -634,10 +688,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setZoomAnimation(Boolean zoomAnimation)
+	@SuppressWarnings("unchecked")
+	public J setZoomAnimation(Boolean zoomAnimation)
 	{
 		this.zoomAnimation = zoomAnimation;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -645,7 +700,7 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public Integer getZoomAnimationThreshold()
+	public Number getZoomAnimationThreshold()
 	{
 		return zoomAnimationThreshold;
 	}
@@ -657,10 +712,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setZoomAnimationThreshold(Integer zoomAnimationThreshold)
+	@SuppressWarnings("unchecked")
+	public J setZoomAnimationThreshold(Number zoomAnimationThreshold)
 	{
 		this.zoomAnimationThreshold = zoomAnimationThreshold;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -680,10 +736,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setFadeAnimation(Boolean fadeAnimation)
+	@SuppressWarnings("unchecked")
+	public J setFadeAnimation(Boolean fadeAnimation)
 	{
 		this.fadeAnimation = fadeAnimation;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -707,10 +764,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setMarkerZoomAnimation(Boolean markerZoomAnimation)
+	@SuppressWarnings("unchecked")
+	public J setMarkerZoomAnimation(Boolean markerZoomAnimation)
 	{
 		this.markerZoomAnimation = markerZoomAnimation;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -719,7 +777,7 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public Integer getTransform3DLimit()
+	public Number getTransform3DLimit()
 	{
 		return transform3DLimit;
 	}
@@ -732,10 +790,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setTransform3DLimit(Integer transform3DLimit)
+	@SuppressWarnings("unchecked")
+	public J setTransform3DLimit(Number transform3DLimit)
 	{
 		this.transform3DLimit = transform3DLimit;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -759,10 +818,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setInertia(Boolean inertia)
+	@SuppressWarnings("unchecked")
+	public J setInertia(Boolean inertia)
 	{
 		this.inertia = inertia;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -770,7 +830,7 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public Integer getInertiaDeceleration()
+	public Number getInertiaDeceleration()
 	{
 		return inertiaDeceleration;
 	}
@@ -782,10 +842,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setInertiaDeceleration(Integer inertiaDeceleration)
+	@SuppressWarnings("unchecked")
+	public J setInertiaDeceleration(Number inertiaDeceleration)
 	{
 		this.inertiaDeceleration = inertiaDeceleration;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -793,7 +854,7 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public Integer getInertiaMaxSpeed()
+	public Number getInertiaMaxSpeed()
 	{
 		return inertiaMaxSpeed;
 	}
@@ -805,10 +866,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setInertiaMaxSpeed(Integer inertiaMaxSpeed)
+	@SuppressWarnings("unchecked")
+	public J setInertiaMaxSpeed(Number inertiaMaxSpeed)
 	{
 		this.inertiaMaxSpeed = inertiaMaxSpeed;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -816,7 +878,7 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public Integer getEaseLinearity()
+	public Number getEaseLinearity()
 	{
 		return easeLinearity;
 	}
@@ -828,10 +890,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setEaseLinearity(Integer easeLinearity)
+	@SuppressWarnings("unchecked")
+	public J setEaseLinearity(Number easeLinearity)
 	{
 		this.easeLinearity = easeLinearity;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -855,10 +918,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setWorldCopyJump(Boolean worldCopyJump)
+	@SuppressWarnings("unchecked")
+	public J setWorldCopyJump(Boolean worldCopyJump)
 	{
 		this.worldCopyJump = worldCopyJump;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -868,7 +932,7 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public Integer getMaxBoundsViscosity()
+	public Number getMaxBoundsViscosity()
 	{
 		return maxBoundsViscosity;
 	}
@@ -882,10 +946,15 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setMaxBoundsViscosity(Integer maxBoundsViscosity)
+	@SuppressWarnings("unchecked")
+	public J setMaxBoundsViscosity(Number maxBoundsViscosity)
 	{
+		if (maxBoundsViscosity != null && (Double.isNaN(maxBoundsViscosity.doubleValue()) || maxBoundsViscosity.doubleValue() < 0 || maxBoundsViscosity.doubleValue() > 1))
+		{
+			throw new IllegalArgumentException("Leaflet maxBoundsViscosity must be between 0.0 and 1.0 but was " + maxBoundsViscosity);
+		}
 		this.maxBoundsViscosity = maxBoundsViscosity;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -905,10 +974,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setKeyboard(Boolean keyboard)
+	@SuppressWarnings("unchecked")
+	public J setKeyboard(Boolean keyboard)
 	{
 		this.keyboard = keyboard;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -916,7 +986,7 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public Integer getKeyboardPanDelta()
+	public Number getKeyboardPanDelta()
 	{
 		return keyboardPanDelta;
 	}
@@ -928,10 +998,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setKeyboardPanDelta(Integer keyboardPanDelta)
+	@SuppressWarnings("unchecked")
+	public J setKeyboardPanDelta(Number keyboardPanDelta)
 	{
 		this.keyboardPanDelta = keyboardPanDelta;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -951,10 +1022,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setScrollWheelZoom(Boolean scrollWheelZoom)
+	@SuppressWarnings("unchecked")
+	public J setScrollWheelZoom(Boolean scrollWheelZoom)
 	{
 		this.scrollWheelZoom = scrollWheelZoom;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -962,7 +1034,7 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public Integer getWheelDebounceTime()
+	public Number getWheelDebounceTime()
 	{
 		return wheelDebounceTime;
 	}
@@ -974,10 +1046,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setWheelDebounceTime(Integer wheelDebounceTime)
+	@SuppressWarnings("unchecked")
+	public J setWheelDebounceTime(Number wheelDebounceTime)
 	{
 		this.wheelDebounceTime = wheelDebounceTime;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -985,7 +1058,7 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public Integer getWheelPxPerZoomLevel()
+	public Number getWheelPxPerZoomLevel()
 	{
 		return wheelPxPerZoomLevel;
 	}
@@ -997,33 +1070,35 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setWheelPxPerZoomLevel(Integer wheelPxPerZoomLevel)
+	@SuppressWarnings("unchecked")
+	public J setWheelPxPerZoomLevel(Number wheelPxPerZoomLevel)
 	{
 		this.wheelPxPerZoomLevel = wheelPxPerZoomLevel;
-		return this;
+		return (J) this;
 	}
 
 	/**
-	 * Enables mobile hacks for supporting instant taps (fixing 200ms click delay on iOS/Android) and touch holds (fired as contextmenu events).
+	 * Enables simulation of contextmenu event, default is true for mobile Safari.
 	 *
 	 * @return
 	 */
-	public Boolean getTap()
+	public Boolean getTapHold()
 	{
-		return tap;
+		return tapHold;
 	}
 
 	/**
-	 * Enables mobile hacks for supporting instant taps (fixing 200ms click delay on iOS/Android) and touch holds (fired as contextmenu events).
+	 * Enables simulation of contextmenu event, default is true for mobile Safari.
 	 *
-	 * @param tap
+	 * @param tapHold
 	 *
 	 * @return
 	 */
-	public LeafletOptions setTap(Boolean tap)
+	@SuppressWarnings("unchecked")
+	public J setTapHold(Boolean tapHold)
 	{
-		this.tap = tap;
-		return this;
+		this.tapHold = tapHold;
+		return (J) this;
 	}
 
 	/**
@@ -1031,7 +1106,7 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public Integer getTapTolerance()
+	public Number getTapTolerance()
 	{
 		return tapTolerance;
 	}
@@ -1043,10 +1118,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setTapTolerance(Integer tapTolerance)
+	@SuppressWarnings("unchecked")
+	public J setTapTolerance(Number tapTolerance)
 	{
 		this.tapTolerance = tapTolerance;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -1070,10 +1146,11 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setTouchZoom(Boolean touchZoom)
+	@SuppressWarnings("unchecked")
+	public J setTouchZoom(Boolean touchZoom)
 	{
 		this.touchZoom = touchZoom;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -1093,10 +1170,47 @@ public class LeafletOptions
 	 *
 	 * @return
 	 */
-	public LeafletOptions setBounceAtZoomLimits(Boolean bounceAtZoomLimits)
+	@SuppressWarnings("unchecked")
+	public J setBounceAtZoomLimits(Boolean bounceAtZoomLimits)
 	{
 		this.bounceAtZoomLimits = bounceAtZoomLimits;
-		return this;
+		return (J) this;
+	}
+
+	/**
+	 * Validates the combination of options. Called when the map script is rendered, so options set after construction are
+	 * checked as a whole: the initial zoom must lie between minZoom and maxZoom, minZoom must not exceed maxZoom and the
+	 * bounds must be a valid south-west / north-east pair.
+	 *
+	 * @return this
+	 *
+	 * @throws IllegalArgumentException
+	 * 		when the options contradict each other or a coordinate is outside the valid range
+	 */
+	@SuppressWarnings("unchecked")
+	public J validate()
+	{
+		LeafletJs.requireLatLng("center", center, true);
+		LeafletJs.requireZoom("zoom", zoom);
+		LeafletJs.requireZoom("minZoom", minZoom);
+		LeafletJs.requireZoom("maxZoom", maxZoom);
+		if (minZoom != null && maxZoom != null && minZoom.doubleValue() > maxZoom.doubleValue())
+		{
+			throw new IllegalArgumentException("Leaflet minZoom (" + minZoom + ") must not be greater than maxZoom (" + maxZoom + ")");
+		}
+		if (zoom != null && minZoom != null && zoom.doubleValue() < minZoom.doubleValue())
+		{
+			throw new IllegalArgumentException("Leaflet zoom (" + zoom + ") must not be below minZoom (" + minZoom + ")");
+		}
+		if (zoom != null && maxZoom != null && zoom.doubleValue() > maxZoom.doubleValue())
+		{
+			throw new IllegalArgumentException("Leaflet zoom (" + zoom + ") must not be above maxZoom (" + maxZoom + ")");
+		}
+		if (maxBounds != null)
+		{
+			maxBounds.validate();
+		}
+		return (J) this;
 	}
 
 }

@@ -1,42 +1,46 @@
-/*
- * Copyright (C) 2017 GedMarc
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
- */
-
 package com.jwebmp.plugins.leaflet.options;
 
-import com.jwebmp.core.htmlbuilder.javascript.JavaScriptPart;
-
 /**
- * Abstract class that defines coordinate reference systems for projecting geographical points into pixel (screen) coordinates and back (and to coordinates in other units for WMS
- * services). See
- * spatial reference system. Leaflet defines the most usual CRSs by default. If you want to use a CRS not defined by default, take a look at the Proj4Leaflet plugin.
+ * The coordinate reference systems Leaflet defines, used to project geographical points into pixel (screen) coordinates and
+ * back. Leaflet's default is {@link #EPSG3857}. To use a reference system that is not defined here, take a look at the
+ * Proj4Leaflet plugin.
  *
  * @author GedMarc
  * @since 10 Jun 2017
  */
-public class CRS
-		extends JavaScriptPart<CRS>
+public enum CRS
 {
-
-
-	/*
-	 * Constructs a new CRS
+	/**
+	 * The most common CRS for online maps, used by almost all free and commercial tile providers (Spherical Mercator).
 	 */
-	public CRS()
+	EPSG3857("L.CRS.EPSG3857"),
+	/**
+	 * Elliptical Mercator projection, used by some tile providers.
+	 */
+	EPSG3395("L.CRS.EPSG3395"),
+	/**
+	 * Equirectangular projection (plate carree), used by WMS services.
+	 */
+	EPSG4326("L.CRS.EPSG4326"),
+	/**
+	 * A simple CRS that maps longitude and latitude into x and y directly, for non geographical maps.
+	 */
+	Simple("L.CRS.Simple");
+
+	private final String script;
+
+	CRS(String script)
 	{
-		//Nothing needed
+		this.script = script;
+	}
+
+	/**
+	 * The script expression that evaluates to this CRS in the browser
+	 *
+	 * @return the JavaScript reference
+	 */
+	public String toJavaScript()
+	{
+		return script;
 	}
 }

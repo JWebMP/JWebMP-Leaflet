@@ -1,28 +1,13 @@
-/*
- * Copyright (C) 2017 GedMarc
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
- */
-
 package com.jwebmp.plugins.leaflet.options;
 
 import com.jwebmp.core.htmlbuilder.javascript.JavaScriptPart;
 
 /**
- * Defines a layer available for the leaflet map
+ * Defines a layer available for the leaflet map. Layers are not part of the options object sent to {@code L.map}; the map
+ * script creates each one with {@link #toJavaScript()} and adds it to the map.
  *
  * @param <J>
+ * 		The self type
  *
  * @author GedMarc
  * @since 10 Jun 2017
@@ -30,15 +15,13 @@ import com.jwebmp.core.htmlbuilder.javascript.JavaScriptPart;
 public abstract class Layer<J extends Layer<J>>
 		extends JavaScriptPart<J>
 {
-
-
 	/**
 	 * String to be shown in the attribution control, describes the layer data, e.g. "© Mapbox".
 	 */
 	private String attribution;
 
 	/**
-	 * COnstructs a new layer object
+	 * Constructs a new layer object
 	 */
 	public Layer()
 	{
@@ -48,7 +31,7 @@ public abstract class Layer<J extends Layer<J>>
 	/**
 	 * String to be shown in the attribution control, describes the layer data, e.g. "© Mapbox".
 	 *
-	 * @return
+	 * @return the attribution
 	 */
 	public String getAttribution()
 	{
@@ -59,8 +42,9 @@ public abstract class Layer<J extends Layer<J>>
 	 * String to be shown in the attribution control, describes the layer data, e.g. "© Mapbox".
 	 *
 	 * @param attribution
+	 * 		The attribution, shown as HTML by Leaflet
 	 *
-	 * @return
+	 * @return this
 	 */
 	@SuppressWarnings("unchecked")
 	public J setAttribution(String attribution)
@@ -69,4 +53,13 @@ public abstract class Layer<J extends Layer<J>>
 		return (J) this;
 	}
 
+	/**
+	 * The script expression that creates this layer, for example {@code L.marker([51.5,-0.09], {...})}. Validates the layer.
+	 *
+	 * @return the JavaScript expression that evaluates to the Leaflet layer
+	 *
+	 * @throws IllegalArgumentException
+	 * 		when the layer is not valid
+	 */
+	public abstract String toJavaScript();
 }

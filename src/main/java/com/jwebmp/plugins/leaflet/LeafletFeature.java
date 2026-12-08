@@ -1,68 +1,145 @@
-/*
- * Copyright (C) 2017 GedMarc
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
- */
-
 package com.jwebmp.plugins.leaflet;
 
 import com.jwebmp.core.Feature;
 import com.jwebmp.core.base.ComponentHierarchyBase;
+import com.jwebmp.plugins.leaflet.options.LatitudeLongitudeBounds;
+import com.jwebmp.plugins.leaflet.options.Layer;
+import com.jwebmp.plugins.leaflet.options.LeafletJs;
 
-import static com.guicedee.services.jsonrepresentation.json.StaticStrings.STRING_CLOSING_BRACKET_SEMICOLON;
-import static com.jwebmp.core.utilities.StaticStrings.*;
 
 /**
- * Creates the leaflet JavaScripts required for options via the options tag
+ * Creates the Leaflet map on its component: {@code L.map(id, options)}, then adds the layers and fits the viewport. The map is
+ * published as the global {@code map_<id>} so scripts can keep working with it afterwards.
+ *
+ * @param <J>
+ * 		The self type
  *
  * @author GedMarc
  * @since 09 Jun 2017
  */
-public class LeafletFeature
-		extends Feature<LeafletFeature, LeafletOptions, LeafletFeature>
+public class LeafletFeature<J extends LeafletFeature<J>>
+		extends Feature<J, LeafletOptions<?>, J>
 {
-	
-	
+	/**
+	 * Bounds the viewport is fitted to once the map exists
+	 */
+	private LatitudeLongitudeBounds<?> fitBounds;
+
 	/*
 	 * Constructs a new LeafletFeature
 	 */
 	public LeafletFeature(ComponentHierarchyBase component)
 	{
 		super("LeafletFeature", component);
-		component.addVariable("map_" + getID());
+		// the map is created from the element id, so it has to be in the markup
+		component.setRenderIDAttribute(true);
 	}
-	
+
+	/**
+	 * The name of the global the map is published as for a component id
+	 *
+	 * @param componentId
+	 * 		The id of the map component
+	 *
+	 * @return {@code map_} followed by the id, with anything that is not valid in an identifier replaced
+	 */
+	public static String mapVariable(String componentId)
+	{
+		return "map_" + componentId.replaceAll("[^A-Za-z0-9_$]", "_");
+	}
+
+	/**
+	 * Adding a feature to a component renders it once, before the caller has had the chance to set any options. The script is
+	 * therefore rebuilt from the current options every time it is rendered, which is also where they are validated.
+	 */
+	@Override
+	public StringBuilder renderJavascript()
+	{
+		getQueries().clear();
+		setRenderAfterLoad(false);
+		return super.renderJavascript();
+	}
+
 	@Override
 	protected void assignFunctionsToComponent()
 	{
-		addQuery("map_" + getComponent().asBase()
-		                                .getID() + " = L.map(" + getOptions() + STRING_CLOSING_BRACKET_SEMICOLON + getNewLine());
+		LeafletOptions<?> options = getOptions();
+		options.validate();
+		String id = getComponent().asBase()
+		                          .getID();
+		String map = "window." + mapVariable(id);
+
+		String optionsScript = LeafletJs.json(options);
+		if (options.getCrs() != null)
+		{
+			optionsScript = "Object.assign(" + optionsScript + ",{crs:" + options.getCrs()
+			                                                                        .toJavaScript() + "})";
+		}
+		StringBuilder script = new StringBuilder();
+		script.append(map)
+		      .append(" = L.map(")
+		      .append(LeafletJs.quote(id))
+		      .append(", ")
+		      .append(optionsScript)
+		      .append(");")
+		      .append('\n');
+		for (Layer<?> layer : options.getLayers())
+		{
+			script.append(layer.toJavaScript())
+			      .append(".addTo(")
+			      .append(map)
+			      .append(");")
+			      .append('\n');
+		}
+		if (fitBounds != null)
+		{
+			script.append(map)
+			      .append(".fitBounds(")
+			      .append(fitBounds.toJavaScript())
+			      .append(");")
+			      .append('\n');
+		}
+		addQuery(script.toString());
 	}
-	
+
+	/**
+	 * The bounds the viewport is fitted to after the map has been created, or null
+	 *
+	 * @return the bounds
+	 */
+	public LatitudeLongitudeBounds<?> getFitBounds()
+	{
+		return fitBounds;
+	}
+
+	/**
+	 * Fits the viewport to the bounds once the map is created, which sets the centre and zoom to show them all. Needs no
+	 * initial centre and zoom on the options.
+	 *
+	 * @param fitBounds
+	 * 		The bounds, validated when rendered
+	 *
+	 * @return this
+	 */
+	@SuppressWarnings("unchecked")
+	public J setFitBounds(LatitudeLongitudeBounds<?> fitBounds)
+	{
+		this.fitBounds = fitBounds;
+		return (J) this;
+	}
+
 	/**
 	 * Returns the options
 	 *
-	 * @return
+	 * @return the options, created on demand
 	 */
 	@Override
-	public LeafletOptions getOptions()
+	public LeafletOptions<?> getOptions()
 	{
 		if (super.getOptions() == null)
 		{
-			setOptions(new LeafletOptions());
+			setOptions(new LeafletOptions<>());
 		}
 		return super.getOptions();
 	}
-	
 }
